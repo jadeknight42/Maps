@@ -1,34 +1,283 @@
-# Contract Awards Scraper
+# Federal Spending Geographic Visualization
 
-A Python script to scrape contract awards from https://www.war.gov/News/Contracts/ and output the data as JSON for use by other programs.
+A comprehensive Python toolkit for scraping, analyzing, and visualizing federal spending data on geographic maps. Combines DoD contract scraping with USA Spending API integration and GeoPandas visualization.
+
+## Overview
+
+This project provides three main capabilities:
+
+1. **Contract Scraping**: Scrape DoD contract awards from https://www.war.gov/News/Contracts/
+2. **USA Spending API Integration**: Fetch comprehensive federal spending data by geography
+3. **Geographic Visualization**: Create heat maps, choropleth maps, and symbol-based visualizations with proper Alaska/Hawaii positioning
 
 ## Features
 
+### DoD Contract Scraper (`scrape_contracts.py`)
 - Scrapes contract award information from DoD contract pages
 - Handles date-based pagination
-- Extracts structured information including:
-  - Company names
-  - Contract values
-  - Locations
-  - Contract numbers
-  - Raw text content
-- Outputs clean JSON format
-- Built-in retry logic and error handling
-- Configurable date ranges
-- Removes duplicate entries
+- Extracts structured information including company names, values, locations, contract numbers
+- Outputs clean JSON format with retry logic and error handling
+- Configurable date ranges and duplicate removal
+
+### USA Spending API Mapper (`usaspending_mapper.py`)
+- **Geographic Heat Maps**: Choropleth maps showing spending intensity by state/county
+- **Multi-Category Symbols**: Different markers for contracts, grants, loans, direct payments
+- **Heat Map + Symbol Overlay**: Combined visualizations showing aggregate spending with individual awards
+- **Alaska/Hawaii Positioning**: Proper geometric transformations for clean US map visualization
+- **Flexible Time Ranges**: Query spending data for any date range
+- **Award Type Filtering**: Filter by contracts, grants, loans, assistance programs
+- **High-Quality Exports**: PNG, PDF, SVG output at publication quality (300 DPI)
+- **Interactive HTML Maps**: Optional Folium integration for web-based visualizations
+- **Caching System**: Reduces API calls and speeds up repeated visualizations
+- **Custom Color Schemes**: Support for all matplotlib colormaps
+
+### Geocoding Helper (`geocoding_helper.py`)
+- Convert addresses and locations to lat/lon coordinates
+- State center coordinates for all US states and territories
+- OpenStreetMap Nominatim integration (free, no API key required)
+- Smart parsing of "City, State" format
+- Batch geocoding with rate limiting
+- Local cache to avoid repeated API calls
 
 ## Installation
 
-1. Install Python 3.7 or higher
+1. Install Python 3.8 or higher
 
 2. Install dependencies:
 ```bash
 pip install -r requirements.txt
 ```
 
-## Usage
+For geospatial features, you may need to install GDAL and other system libraries:
 
-### Basic Usage
+**Ubuntu/Debian:**
+```bash
+sudo apt-get install gdal-bin libgdal-dev libspatialindex-dev
+```
+
+**macOS (using Homebrew):**
+```bash
+brew install gdal spatialindex
+```
+
+**Windows:**
+- Use conda: `conda install -c conda-forge geopandas`
+
+## Quick Start
+
+### 1. Create Your First Spending Heat Map
+
+```python
+from usaspending_mapper import USASpendingMapper
+
+mapper = USASpendingMapper()
+
+# Fetch and visualize state-level spending
+data = mapper.fetch_spending_by_geography(
+    geo_layer='state',
+    start_date='2024-01-01',
+    end_date='2024-12-31'
+)
+
+mapper.create_choropleth_map(
+    spending_data=data,
+    output_file='spending_heatmap.png',
+    title='Federal Spending by State (2024)'
+)
+```
+
+### 2. Run Example Visualizations
+
+```bash
+python example_visualizations.py
+```
+
+This will create multiple example maps in the `outputs/` directory demonstrating different visualization techniques.
+
+### 3. Scrape DoD Contracts
+
+```bash
+python scrape_contracts.py --days-back 30
+```
+
+## Usage Guide
+
+### USA Spending API Visualization
+
+#### Basic State Heat Map
+
+Create a choropleth map showing spending by state:
+
+```python
+from usaspending_mapper import USASpendingMapper
+
+mapper = USASpendingMapper()
+
+# Fetch data
+spending_data = mapper.fetch_spending_by_geography(
+    geo_layer='state',
+    start_date='2024-01-01',
+    end_date='2024-12-31',
+    scope='place_of_performance'  # or 'recipient_location'
+)
+
+# Create heat map
+mapper.create_choropleth_map(
+    spending_data=spending_data,
+    output_file='state_heatmap.png',
+    title='Federal Spending by State',
+    colormap='YlOrRd'  # Yellow-Orange-Red gradient
+)
+```
+
+#### Filter by Award Type
+
+Visualize only specific types of spending:
+
+```python
+# Contracts only
+contracts = mapper.fetch_spending_by_geography(
+    geo_layer='state',
+    award_type_codes=['A', 'B', 'C', 'D']  # Contract types
+)
+
+# Grants only
+grants = mapper.fetch_spending_by_geography(
+    geo_layer='state',
+    award_type_codes=['02', '03', '04', '05']  # Grant types
+)
+
+# Loans only
+loans = mapper.fetch_spending_by_geography(
+    geo_layer='state',
+    award_type_codes=['07', '08']  # Loan types
+)
+```
+
+#### Award Type Codes
+
+- **Contracts**: `A` (BPA Call), `B` (Purchase Order), `C` (Delivery Order), `D` (Definitive Contract)
+- **Grants**: `02` (Block Grant), `03` (Formula Grant), `04` (Project Grant), `05` (Cooperative Agreement)
+- **Loans**: `07` (Direct Loan), `08` (Guaranteed Loan)
+- **Direct Payments**: `06`, `10`
+- **Other**: `09` (Insurance), `11` (Other)
+
+#### County-Level Detail
+
+For more granular visualization:
+
+```python
+county_data = mapper.fetch_spending_by_geography(
+    geo_layer='county',
+    start_date='2024-01-01',
+    end_date='2024-12-31'
+)
+```
+
+**Note**: County-level visualization requires US county shapefiles (not included).
+
+#### Symbol Maps with Categories
+
+Create maps showing individual awards with different symbols:
+
+```python
+# Sample award data (with lat/lon coordinates)
+awards = [
+    {'lat': 38.9072, 'lon': -77.0369, 'category': 'contracts', 'amount': 5000000},
+    {'lat': 37.7749, 'lon': -122.4194, 'category': 'grants', 'amount': 2000000},
+    {'lat': 41.8781, 'lon': -87.6298, 'category': 'loans', 'amount': 1000000},
+]
+
+mapper.create_symbol_map(
+    awards_data=awards,
+    output_file='symbol_map.png',
+    title='Federal Awards by Category'
+)
+```
+
+**Symbol Legend:**
+- **Contracts**: Blue Square (⬛)
+- **Grants**: Green Circle (●)
+- **Loans**: Purple Triangle (▲)
+- **Direct Payments**: Orange Diamond (◆)
+- **Other**: Yellow-green Inverted Triangle (▼)
+
+#### Combined Heat Map + Symbols
+
+Overlay individual awards on top of state-level aggregates:
+
+```python
+mapper.create_combined_heatmap(
+    spending_data=state_spending_data,
+    awards_data=individual_awards,
+    output_file='combined_map.png',
+    title='Federal Spending with Major Awards Highlighted'
+)
+```
+
+#### Custom Color Schemes
+
+Use different matplotlib colormaps:
+
+```python
+# Blue gradient for contracts
+mapper.create_choropleth_map(data, colormap='Blues')
+
+# Green gradient for environmental spending
+mapper.create_choropleth_map(data, colormap='Greens')
+
+# Red-purple for diversity
+mapper.create_choropleth_map(data, colormap='RdPu')
+
+# Perceptually uniform (recommended)
+mapper.create_choropleth_map(data, colormap='viridis')
+```
+
+**Popular colormaps**: `YlOrRd`, `Blues`, `Greens`, `Reds`, `Purples`, `viridis`, `plasma`, `inferno`, `magma`
+
+#### Interactive HTML Maps
+
+Generate interactive web maps:
+
+```python
+mapper.create_interactive_map(
+    spending_data=data,
+    output_file='interactive_map.html'
+)
+```
+
+Open `interactive_map.html` in a web browser for pan/zoom/click functionality.
+
+### Geocoding Addresses
+
+Convert locations to coordinates for mapping:
+
+```python
+from geocoding_helper import Geocoder
+
+geocoder = Geocoder()
+
+# Geocode a state
+coords = geocoder.geocode_state("California")
+# Returns: (36.116203, -119.681564)
+
+# Geocode a city
+coords = geocoder.geocode_city_state("San Francisco", "CA")
+# Returns: (37.7749, -122.4194)
+
+# Parse various formats
+coords = geocoder.parse_and_geocode("Seattle, WA")
+coords = geocoder.parse_and_geocode("Texas")
+coords = geocoder.parse_and_geocode("NY")
+
+# Batch geocode multiple locations
+locations = ["New York, NY", "Los Angeles, CA", "Chicago, IL"]
+results = geocoder.batch_geocode(locations, delay=1.0)
+```
+
+### Contract Scraper Usage
+
+#### Basic Usage
 
 Scrape the main page and the last 7 days:
 ```bash
