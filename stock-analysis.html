@@ -215,6 +215,101 @@
             margin: 5px 0;
         }
 
+        .heatmap-section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .heatmap-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .heatmap-controls button {
+            flex: 1;
+            min-width: 120px;
+            padding: 10px 15px;
+            font-size: 0.9em;
+        }
+
+        .heatmap-controls button.active {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+            box-shadow: 0 3px 10px rgba(102, 126, 234, 0.5);
+        }
+
+        .heatmap-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .heatmap-cell {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .heatmap-cell:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            border-color: #667eea;
+        }
+
+        .sector-name {
+            font-size: 0.85em;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .sector-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .sector-label {
+            font-size: 0.75em;
+            color: #666;
+            text-transform: uppercase;
+        }
+
+        .legend {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9em;
+        }
+
+        .legend-color {
+            width: 30px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
         @media (max-width: 768px) {
             h1 {
                 font-size: 2em;
@@ -226,6 +321,15 @@
 
             .metrics-grid {
                 grid-template-columns: 1fr;
+            }
+
+            .heatmap-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .legend {
+                flex-direction: column;
+                gap: 10px;
             }
         }
     </style>
@@ -249,6 +353,43 @@
             <div class="info-box">
                 <p><strong>Free Tier Limits:</strong> 25 API requests per day, 5 requests per minute</p>
                 <p><strong>Tip:</strong> Your API key is stored locally in your browser</p>
+            </div>
+        </div>
+
+        <div class="heatmap-section">
+            <h2 style="margin-bottom: 20px;">Industry Performance Heat Map</h2>
+            <p style="color: #666; margin-bottom: 15px;">Real-time sector performance across the market</p>
+
+            <div class="heatmap-controls">
+                <button onclick="loadSectorData('Rank A: Real-Time Performance')" class="active" id="btn-realtime">Real-Time</button>
+                <button onclick="loadSectorData('Rank B: 1 Day Performance')" id="btn-1day">1 Day</button>
+                <button onclick="loadSectorData('Rank C: 5 Day Performance')" id="btn-5day">5 Days</button>
+                <button onclick="loadSectorData('Rank D: 1 Month Performance')" id="btn-1month">1 Month</button>
+                <button onclick="loadSectorData('Rank E: 3 Month Performance')" id="btn-3month">3 Months</button>
+                <button onclick="loadSectorData('Rank F: Year-to-Date (YTD) Performance')" id="btn-ytd">YTD</button>
+                <button onclick="loadSectorData('Rank G: 1 Year Performance')" id="btn-1year">1 Year</button>
+            </div>
+
+            <div id="heatmapMessage"></div>
+            <div id="heatmapGrid" class="heatmap-grid"></div>
+
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color" style="background: linear-gradient(135deg, #10b981, #34d399);"></div>
+                    <span>Strong Gains (&gt;2%)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: linear-gradient(135deg, #84cc16, #a3e635);"></div>
+                    <span>Moderate Gains (0-2%)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: linear-gradient(135deg, #f59e0b, #fbbf24);"></div>
+                    <span>Slight Loss (0 to -2%)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: linear-gradient(135deg, #ef4444, #f87171);"></div>
+                    <span>Strong Loss (&lt;-2%)</span>
+                </div>
             </div>
         </div>
 
@@ -284,12 +425,16 @@
         let priceChart = null;
         let volumeChart = null;
 
+        let currentSectorPeriod = 'Rank A: Real-Time Performance';
+
         // Load API key from localStorage
         window.onload = function() {
             const savedKey = localStorage.getItem('alphaVantageApiKey');
             if (savedKey) {
                 document.getElementById('apiKey').value = savedKey;
                 showMessage('API key loaded from storage', 'success');
+                // Auto-load sector data if API key exists
+                loadSectorData(currentSectorPeriod);
             }
         };
 
@@ -301,6 +446,133 @@
             }
             localStorage.setItem('alphaVantageApiKey', apiKey);
             showMessage('API key saved successfully!', 'success');
+            // Load sector data after saving API key
+            loadSectorData(currentSectorPeriod);
+        }
+
+        function showHeatmapMessage(message, type = 'loading') {
+            const messageDiv = document.getElementById('heatmapMessage');
+            if (type === 'loading') {
+                messageDiv.className = 'loading';
+                messageDiv.textContent = message;
+            } else if (type === 'error') {
+                messageDiv.className = 'error';
+                messageDiv.textContent = message;
+            } else if (type === 'success') {
+                messageDiv.className = 'success';
+                messageDiv.textContent = message;
+                setTimeout(() => {
+                    messageDiv.style.display = 'none';
+                }, 3000);
+            }
+            messageDiv.style.display = 'block';
+        }
+
+        function hideHeatmapMessage() {
+            const messageDiv = document.getElementById('heatmapMessage');
+            messageDiv.style.display = 'none';
+        }
+
+        async function loadSectorData(period) {
+            const apiKey = localStorage.getItem('alphaVantageApiKey');
+            if (!apiKey) {
+                showHeatmapMessage('Please enter and save your API key first', 'error');
+                return;
+            }
+
+            currentSectorPeriod = period;
+
+            // Update button states
+            document.querySelectorAll('.heatmap-controls button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            showHeatmapMessage('🔄 Loading sector data...');
+
+            try {
+                const url = `https://www.alphavantage.co/query?function=SECTOR&apikey=${apiKey}`;
+                const response = await fetch(url);
+                const data = await response.json();
+
+                // Check for API errors
+                if (data['Note']) {
+                    showHeatmapMessage('API rate limit reached. Please wait a minute and try again.', 'error');
+                    return;
+                }
+
+                if (data['Information']) {
+                    showHeatmapMessage(data['Information'], 'error');
+                    return;
+                }
+
+                if (!data[period]) {
+                    showHeatmapMessage('No sector data available. Please try again.', 'error');
+                    return;
+                }
+
+                displayHeatmap(data[period], period);
+                hideHeatmapMessage();
+
+            } catch (error) {
+                console.error('Error:', error);
+                showHeatmapMessage('Failed to fetch sector data. Please try again.', 'error');
+            }
+        }
+
+        function getHeatmapColor(percentChange) {
+            const value = parseFloat(percentChange.replace('%', ''));
+
+            if (value > 2) {
+                // Strong positive - dark green
+                return 'linear-gradient(135deg, #10b981, #34d399)';
+            } else if (value > 0) {
+                // Moderate positive - light green
+                return 'linear-gradient(135deg, #84cc16, #a3e635)';
+            } else if (value > -2) {
+                // Slight negative - orange
+                return 'linear-gradient(135deg, #f59e0b, #fbbf24)';
+            } else {
+                // Strong negative - red
+                return 'linear-gradient(135deg, #ef4444, #f87171)';
+            }
+        }
+
+        function displayHeatmap(sectorData, period) {
+            const heatmapGrid = document.getElementById('heatmapGrid');
+            heatmapGrid.innerHTML = '';
+
+            // Convert object to array and sort by performance
+            const sectors = Object.keys(sectorData).map(name => ({
+                name: name,
+                value: sectorData[name]
+            })).sort((a, b) => {
+                const aVal = parseFloat(a.value.replace('%', ''));
+                const bVal = parseFloat(b.value.replace('%', ''));
+                return bVal - aVal;
+            });
+
+            sectors.forEach(sector => {
+                const cell = document.createElement('div');
+                cell.className = 'heatmap-cell';
+                const bgColor = getHeatmapColor(sector.value);
+                cell.style.background = bgColor;
+
+                const value = parseFloat(sector.value.replace('%', ''));
+                const textColor = Math.abs(value) > 1 ? 'white' : '#333';
+
+                cell.innerHTML = `
+                    <div class="sector-name" style="color: ${textColor};">${sector.name}</div>
+                    <div class="sector-value" style="color: ${textColor};">${sector.value}</div>
+                    <div class="sector-label" style="color: ${textColor}; opacity: 0.9;">Performance</div>
+                `;
+
+                cell.addEventListener('click', () => {
+                    alert(`${sector.name}\nPerformance: ${sector.value}\nPeriod: ${period.replace('Rank ', '').replace(/^[A-Z]: /, '')}`);
+                });
+
+                heatmapGrid.appendChild(cell);
+            });
         }
 
         function showMessage(message, type = 'error') {

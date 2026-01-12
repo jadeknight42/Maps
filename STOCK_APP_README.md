@@ -4,6 +4,9 @@ A browser-based stock analysis application that uses free APIs to gather and vis
 
 ## Features
 
+- **Industry Performance Heat Map**: Visual heat map showing real-time sector performance across the entire market
+- **Multiple Time Periods**: View sector performance from real-time to 10-year historical data
+- **Color-Coded Visualization**: Instantly identify top and bottom performing sectors
 - **Real-time Stock Data**: Fetch historical stock prices using Alpha Vantage API
 - **Interactive Charts**: Visualize price movements and trading volumes with Chart.js
 - **Technical Analysis**: View 7-day and 30-day moving averages
@@ -30,7 +33,20 @@ Simply open `stock-analysis.html` in your web browser (Chrome, Firefox, Safari, 
 2. Click "Save API Key" - it will be stored locally in your browser
 3. You only need to do this once
 
-### 4. Analyze Stocks
+### 4. View Industry Heat Map
+
+1. The heat map loads automatically when you save your API key
+2. Click any time period button (Real-Time, 1 Day, 5 Days, 1 Month, 3 Months, YTD, 1 Year)
+3. View color-coded performance for all market sectors
+4. Click any sector cell for detailed information
+
+**Heat Map Color Guide:**
+- **Dark Green**: Strong gains (>2%)
+- **Light Green**: Moderate gains (0-2%)
+- **Orange**: Slight losses (0 to -2%)
+- **Red**: Strong losses (<-2%)
+
+### 5. Analyze Individual Stocks
 
 1. Enter a stock symbol (e.g., AAPL, MSFT, GOOGL, TSLA)
 2. Select a time range (Daily, Weekly, or Monthly)
@@ -61,6 +77,21 @@ The app works with any valid stock symbol from:
 
 ## Metrics Explained
 
+### Heat Map Sectors
+The heat map displays performance for major market sectors including:
+- Information Technology
+- Health Care
+- Financials
+- Consumer Discretionary
+- Communication Services
+- Industrials
+- Consumer Staples
+- Energy
+- Utilities
+- Real Estate
+- Materials
+
+### Stock Analysis
 - **Current Price**: Latest closing price
 - **Period High/Low**: Highest and lowest prices in the selected time range
 - **Average Volume**: Mean trading volume over the period
@@ -102,6 +133,14 @@ The app works with any valid stock symbol from:
 - The app runs entirely in your browser (client-side)
 - No server-side components or databases
 
+## Use Cases
+
+- **Market Overview**: Quickly identify which sectors are leading or lagging the market
+- **Sector Rotation**: Track how sector performance changes over different time periods
+- **Investment Research**: Research individual stocks with historical price data and technical indicators
+- **Trend Analysis**: Use moving averages to identify potential trend reversals
+- **Portfolio Planning**: Make informed decisions about sector allocation
+
 ## Future Enhancements (Optional)
 
 - Compare multiple stocks side-by-side
@@ -110,6 +149,7 @@ The app works with any valid stock symbol from:
 - Save favorite stocks
 - Price alerts
 - Dark mode
+- Drill-down from sector heat map to top stocks in each sector
 
 ## License
 
