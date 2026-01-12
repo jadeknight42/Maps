@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company Network Visualization</title>
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Company Network Visualization</h1>
+            <div class="subtitle">Geographic mapping of companies and their business relationships</div>
+        </header>
+
+        <div class="controls">
+            <div class="control-group">
+                <button id="toggleView" class="btn btn-primary">Switch to Network View</button>
+                <button id="refreshData" class="btn btn-secondary">Refresh Data</button>
+                <button id="ingestNews" class="btn btn-secondary">Ingest News</button>
+            </div>
+
+            <div class="control-group">
+                <input type="text" id="searchCompany" placeholder="Search company..." class="search-input">
+                <select id="companyFilter" class="filter-select">
+                    <option value="">All Companies</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="stats-panel">
+            <div class="stat-card">
+                <div class="stat-value" id="companyCount">0</div>
+                <div class="stat-label">Companies</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="contractCount">0</div>
+                <div class="stat-label">Contracts</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="newsCount">0</div>
+                <div class="stat-label">News Articles</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="locationCount">0</div>
+                <div class="stat-label">Locations</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- Map View -->
+            <div id="mapView" class="view active">
+                <div id="map"></div>
+            </div>
+
+            <!-- Network View -->
+            <div id="networkView" class="view">
+                <svg id="networkGraph"></svg>
+            </div>
+        </div>
+
+        <div class="info-panel" id="infoPanel">
+            <div class="info-header">
+                <h3 id="infoTitle">Company Information</h3>
+                <button id="closeInfo" class="close-btn">&times;</button>
+            </div>
+            <div class="info-content" id="infoContent">
+                <p>Select a company on the map to view details</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- D3.js for network visualization -->
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+
+    <!-- Custom JS -->
+    <script src="/static/static/js/app.js"></script>
+</body>
+</html>
